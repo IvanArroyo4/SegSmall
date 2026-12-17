@@ -53,9 +53,10 @@ class Plot:
     """
     def create_val_loss_plot(self, train_loss: list, val_loss: list) -> None:
         self.__create_figure()
+        epochs_x = self.epochs[-len(train_loss):]
 
-        plt.plot(self.epochs, train_loss, label='Training Loss')
-        plt.plot(self.epochs, val_loss, label='Validation Loss')
+        plt.plot(epochs_x, train_loss, label='Training Loss')
+        plt.plot(epochs_x, val_loss, label='Validation Loss')
 
         plt.xlabel('Epochs')
         plt.ylabel('Loss')
@@ -76,7 +77,8 @@ class Plot:
     """
     def create_iou_plot(self, iou_val : list) -> None:        
         self.__create_figure()
-        plt.plot(self.epochs, iou_val, 'b-', linewidth=2, markersize=8, marker='o')
+        epochs_x = self.epochs[-len(iou_val):]
+        plt.plot(epochs_x, iou_val, 'b-', linewidth=2, markersize=8, marker='o')
         plt.title('IoU (%) vs Epochs')
         plt.xlabel('Epochs')
         plt.ylabel('IoU (%)')
@@ -84,7 +86,7 @@ class Plot:
 
         # Annotate the highest IoU
         max_iou = max(iou_val)
-        max_epoch = iou_val.index(max_iou) + 1
+        max_epoch = epochs_x[iou_val.index(max_iou)]
         plt.annotate(f'Max IoU: {max_iou:.2f}%',
                      xy=(max_epoch, max_iou),
                      xytext=(max_epoch, max_iou + 5),

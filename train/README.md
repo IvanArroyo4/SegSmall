@@ -5,7 +5,7 @@ The training have been done only using one gpu, otherwise the code is not prepar
 You can use the following command, in case you want to train the network:
 
 ```
-python train_net.py --train_name SegSmall_Cityscapes --model SegSmall --epochs 100 --batch_size 16 --learning_rate 0.0005
+python train_net.py --train-name SegSmall_Cityscapes --model SegSmall --epochs 100 --batch-size 16 --learning-rate 0.0005
 ```
 Parameters of the training process can be modified, changing the arguments when calling the previous python file.
 

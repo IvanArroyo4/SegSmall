@@ -21,3 +21,6 @@ model/__pycache__/*
 
 #Class weights
 train/class_weights.json
+
+# Virtual environment
+.venv/
