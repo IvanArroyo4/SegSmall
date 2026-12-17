@@ -44,7 +44,7 @@ class TrainNet():
         #Create folder to save the weights, biases and checkpoint after/during training
         print(f"{self.save_dir}")
         if not os.path.exists(self.save_dir):
-            os.makedirs("train_data")
+            os.makedirs(self.save_dir, exist_ok=True)
 
         print("hello")
         self.__check_empty_directories(args.dataset_path)
@@ -85,7 +85,8 @@ class TrainNet():
         return sum(p.numel() for p in self.net.parameters() if p.requires_grad)
     
     def __empty_cuda_memory(self) -> None:
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     
     def get_training_time(self) -> float:
         """
@@ -128,11 +129,12 @@ class TrainNet():
         optimizer = Adam(self.net.parameters(), lr = self.learning_rate, betas=(0.9, 0.999), eps=1e-8, weight_decay=1e-4)
 
         load_model = LoadModel(self.net)
-        checkpoint_file = f'checkpoint_{self.name_training}.pth.tar'
+        checkpoint_file = f'{self.name_training}_checkpoint.pth.tar'
+        init_epoch = 1
         if self.is_resume_train:
-            init_epoch = load_model.resume_training(optimizer, checkpoint_file, save_dir = self.save_dir)
+            init_epoch = load_model.resume_training(optimizer, checkpoint_file, save_dir = self.save_dir) + 1
 
-        lambda1 = lambda epoch: pow((1 - ((epoch - 1) / self.epochs)), 0.9)
+        lambda1 = lambda epoch: pow(max(0.0, 1 - (epoch / self.epochs)), 0.9)
         scheduler = lr_scheduler.LambdaLR(optimizer, lr_lambda = lambda1)
 
         if(self.model == "SegSmall"):
@@ -145,9 +147,8 @@ class TrainNet():
         if (not os.path.exists(path_text_file)):    #dont add first line if it exists 
             with open(path_text_file, "a") as myfile:
                 myfile.write(f'Using {self.model} model. Batch size: {self.batch_size} and epochs: {self.epochs} \n')
-                myfile.write("Epoch\t\tTrain-loss\t\tTest-loss\t\t\Test-IoU(%)\t\tlearningRate")
+                myfile.write("Epoch\t\tTrain-loss\t\tTest-loss\t\tTest-IoU(%)\t\tlearningRate")
 
-        init_epoch = 1
         step_epochs = 1
 
         #Array to store the amount of iou
@@ -298,7 +299,7 @@ def main():
     parser.add_argument("--epochs",        type = int,   default = 15,                   help = "Number of epochs to train")
     parser.add_argument("--num-classes",   type = int,   default = 19,                   help = "SegSmall classes. Required for loading the base network. Classes that are only evaluated in eval mode")
     parser.add_argument("--learning-rate", type = float, default = 0.005,                help = "Learning rate for the training")
-    parser.add_argument("--resume-train",  type = bool,  default = False,                help = "Resume training from a checkpoint")
+    parser.add_argument("--resume-train",  action = "store_true",                        help = "Resume training from a checkpoint")
     parser.add_argument("--train-name",    type = str,   required = True,                help = "Training name to differentiate among them")
     parser.add_argument("--model",         type = str,   required = True,                help = "Model to use")
     args = parser.parse_args()

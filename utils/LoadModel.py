@@ -12,21 +12,20 @@ class LoadModel:
         Load weights from a model
     """
     def load_model_weights(self, path_to_weights : str):
-        model = self.model.load_state_dict(torch.load(path_to_weights), weights_only=True)
-        return model
+        self.model.load_state_dict(torch.load(path_to_weights, weights_only=True))
+        return self.model
 
     """ 
         Resume training from a checkpoint
     """
     def resume_training(self, optimizer, checkpoint_file : str, 
                          save_dir : str) -> int:
-        filenameCheckpoint = save_dir + '/' + checkpoint_file
+        filenameCheckpoint = os.path.join(save_dir, checkpoint_file)
         
         #Check if the file exists, although the user wants to reignite the training
         if not os.path.exists(filenameCheckpoint):
             raise Exception("There's no checkpoint")
         
-        filenameCheckpoint = save_dir + checkpoint_file
         checkpoint = torch.load(filenameCheckpoint)
         self.model.load_state_dict(checkpoint['state_dict'])
         optimizer.load_state_dict(checkpoint['optimizer'])

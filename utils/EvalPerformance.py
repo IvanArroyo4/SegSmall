@@ -58,14 +58,16 @@ class PerformanceEvaluator:
         Returns:
             float: Average inference time in seconds.
         """
-        torch.cuda.synchronize()
+        if self.device == 'cuda':
+            torch.cuda.synchronize()
         start_time = time.time()
 
         with torch.no_grad():
             for _ in range(n_runs):
                 _ = self.model(self.input_tensor)
 
-        torch.cuda.synchronize()
+        if self.device == 'cuda':
+            torch.cuda.synchronize()
         end_time = time.time()
         total_inference_time = end_time - start_time
         return total_inference_time / n_runs
@@ -116,9 +118,18 @@ def main(args):
     except Exception as e:
         print(f"An error occurred: {e}")
 
+def parse_input_shape(value: str) -> Tuple[int, int, int, int]:
+    cleaned = value.strip().strip("()[]")
+    parts = [int(x.strip()) for x in cleaned.split(",") if x.strip()]
+    if len(parts) != 4:
+        raise argparse.ArgumentTypeError(
+            "Input shape must be 4 comma-separated integers, e.g. '1,3,256,512' or '(1,3,256,512)'."
+        )
+    return tuple(parts)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type = str, required = True, help="Model to evaluate, ERFNet or SegSmall")
-    parser.add_argument("--size-image", type = Tuple[int, int, int, int], required = True, help = "Size of the input image")
+    parser.add_argument("--size-image", type = parse_input_shape, required = True, help = "Size of the input image as 4 comma-separated ints, e.g. 1,3,256,512")
     args = parser.parse_args()
     main(args)
